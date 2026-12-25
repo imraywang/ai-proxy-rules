@@ -1,0 +1,17 @@
+# Domestic AI services routed DIRECT (must be evaluated before global AI rules)
+
+DOMAIN-SUFFIX,deepseek.com
+DOMAIN-SUFFIX,kimi.ai
+DOMAIN-SUFFIX,kimi.com
+DOMAIN-SUFFIX,moonshot.cn
+DOMAIN-SUFFIX,moonshot.ai
+DOMAIN-SUFFIX,doubao.com
+DOMAIN-SUFFIX,coze.cn
+DOMAIN-SUFFIX,zhipuai.cn
+DOMAIN-SUFFIX,minimaxi.com
+DOMAIN-SUFFIX,minimax.io
+DOMAIN-SUFFIX,baichuan-ai.com
+DOMAIN-SUFFIX,01.ai
+DOMAIN-SUFFIX,qwen.ai
+DOMAIN-SUFFIX,tongyi.aliyun.com
+DOMAIN-SUFFIX,qoder.com

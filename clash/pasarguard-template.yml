@@ -1,0 +1,393 @@
+# Universal Clash / mihomo subscription template for PasarGuard (Jinja2)
+# Single default 🚀 Proxy group (no DIRECT option) + layered split routing.
+# Optional ad-block rules are commented out by default (zero false positives out of the box).
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+unified-delay: true
+tcp-concurrent: true
+disable-keep-alive: false
+find-process-mode: "off"
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: rule
+  fake-ip-filter:
+    - RULE-SET,telemetry,fake-ip
+    - DOMAIN-REGEX,(^|[.-])telemetry([.-]|$),fake-ip
+    - RULE-SET,private,real-ip
+    - DOMAIN-SUFFIX,lan,real-ip
+    - DOMAIN-SUFFIX,local,real-ip
+    - DOMAIN-SUFFIX,localhost,real-ip
+    - DOMAIN-SUFFIX,home.arpa,real-ip
+    - DOMAIN-SUFFIX,msftconnecttest.com,real-ip
+    - DOMAIN-SUFFIX,msftncsi.com,real-ip
+    - DOMAIN-WILDCARD,time.*.com,real-ip
+    - DOMAIN-WILDCARD,time.*.gov,real-ip
+    - DOMAIN-WILDCARD,time.*.apple.com,real-ip
+    - DOMAIN-WILDCARD,ntp.*.com,real-ip
+    - DOMAIN-SUFFIX,pool.ntp.org,real-ip
+    - DOMAIN-WILDCARD,stun.*,real-ip
+    - DOMAIN-SUFFIX,srv.nintendo.net,real-ip
+    - DOMAIN-SUFFIX,xboxlive.com,real-ip
+    - DOMAIN,localhost.ptlogin2.qq.com,real-ip
+    - RULE-SET,cn-ai,real-ip
+    - RULE-SET,apple-cn,real-ip
+    - RULE-SET,cn-domain,real-ip
+    - DOMAIN-SUFFIX,cn,real-ip
+    - MATCH,fake-ip
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - "https://1.1.1.1/dns-query#🚀 Proxy"
+    - "https://8.8.8.8/dns-query#🚀 Proxy"
+  nameserver-policy:
+    "rule-set:cn-ai,apple-cn,cn-domain":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+    "+.cn":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+{#- Xray >= 26.9.8 REALITY servers require an X25519MLKEM768 key share; mihomo only sends one with reality-opts.support-x25519mlkem768 (inside reality-opts, not top level). #}
+{%- for p in conf.get("proxies", []) %}{% if p.get("type") == "vless" and p.get("reality-opts") is mapping %}{% set _ = p["reality-opts"].update({"support-x25519mlkem768": true}) %}{% endif %}{% endfor %}
+{{ conf | except("proxy-groups", "port", "mode", "rules") | yaml }}
+
+proxy-groups:
+  - name: '🚀 Proxy'
+    type: select
+    proxies:
+{% for r in proxy_remarks %}      - '{{ r }}'
+{% endfor %}
+
+rule-providers:
+  telemetry:
+    type: inline
+    behavior: domain
+    payload:
+      - '+.statsig.anthropic.com'
+      - '+.copilot-telemetry.githubusercontent.com'
+      - '+.telemetry.individual.githubcopilot.com'
+      - '+.events.launchdarkly.com'
+      - '+.events.statsigapi.net'
+      - '+.events.statsig.com'
+      - '+.events.statsigcdn.com'
+      - '+.telemetry.nextjs.org'
+      - '+.telemetry.vercel.com'
+      - '+.vortex.data.microsoft.com'
+      - '+.dc.services.visualstudio.com'
+      - '+.dc.applicationinsights.azure.com'
+      - '+.in.applicationinsights.azure.com'
+      - '+.events.data.microsoft.com'
+      - '+.watson.microsoft.com'
+      - '+.watson.telemetry.microsoft.com'
+      - '+.datadoghq.com'
+      - '+.datadoghq.eu'
+      - '+.browser-intake-datadoghq.com'
+      - '+.browser-intake-datadoghq.eu'
+      - '+.browser-intake-us3-datadoghq.com'
+      - '+.browser-intake-us5-datadoghq.com'
+      - '+.browser-intake-ap1-datadoghq.com'
+      - '+.browser-intake-ap2-datadoghq.com'
+      - '+.datadog-browser-agent.com'
+      - '+.ingest.sentry.io'
+      - '+.ingest.us.sentry.io'
+      - '+.ingest.de.sentry.io'
+      - '+.sentry-cdn.com'
+      - '+.bugsnag.com'
+      - '+.bugsnag.net'
+      - '+.nr-data.net'
+      - '+.js-agent.newrelic.com'
+      - '+.api.rollbar.com'
+      - '+.logrocket.io'
+      - '+.fullstory.com'
+      - '+.clarity.ms'
+      - '+.hotjar.com'
+      - '+.hotjar.io'
+      - '+.google-analytics.com'
+      - '+.analytics.google.com'
+      - '+.app-measurement.com'
+      - '+.crashlytics.com'
+      - '+.firebasecrashlytics.googleapis.com'
+      - '+.firebasecrashlyticsreports-pa.googleapis.com'
+      - '+.firebaselogging.googleapis.com'
+      - '+.firebaselogging-pa.googleapis.com'
+      - '+.api.segment.io'
+      - '+.cdn.segment.com'
+      - '+.api.segment.com'
+      - '+.api.amplitude.com'
+      - '+.api2.amplitude.com'
+      - '+.api.eu.amplitude.com'
+      - '+.api-js.mixpanel.com'
+      - '+.api.mixpanel.com'
+      - '+.api-eu.mixpanel.com'
+      - '+.us.i.posthog.com'
+      - '+.eu.i.posthog.com'
+      - '+.api.keen.io'
+      - '+.appsflyersdk.com'
+      - '+.metrics.icloud.com'
+      - '+.metrics.apple.com'
+      - '+.metrics.mzstatic.com'
+      - '+.xp.apple.com'
+      - '+.analytics.apple.com'
+      - '+.iadsdk.apple.com'
+      - '+.incoming.telemetry.mozilla.org'
+      - '+.hm.baidu.com'
+      - '+.hmma.baidu.com'
+      - '+.log.umeng.com'
+      - '+.ulogs.umeng.com'
+      - '+.alog.umeng.com'
+      - '+.plbslog.umeng.com'
+      - '+.ut.umeng.com'
+      - '+.cnzz.com'
+      - '+.applog.snssdk.com'
+      - '+.applog.bytedance.com'
+      - '+.mon.snssdk.com'
+      - '+.mon.tiktokv.com'
+      - '+.log.byteoversea.com'
+      - '+.log.tiktokv.com'
+      - '+.log-sdk.gifshow.com'
+      - '+.log.ksapisrv.com'
+      - '+.tracking.miui.com'
+      - '+.data.mistat.xiaomi.com'
+      - '+.hianalytics.hicloud.com'
+      - '+.hianalytics.com'
+      - '+.bugly.qq.com'
+      - '+.pingma.qq.com'
+      - '+.tajs.qq.com'
+      - '+.beacon.qq.com'
+      - '+.report.qq.com'
+      - '+.trace.qq.com'
+      - '+.mmstat.com'
+      - '+.arms-retcode.aliyuncs.com'
+      - '+.arms-retcode-sg.aliyuncs.com'
+      - '+.data.bilibili.com'
+      - '+.apm.bilibili.com'
+      - '+.apm.xiaohongshu.com'
+      - '+.track.xiaohongshu.com'
+  cn-ai:
+    type: inline
+    behavior: domain
+    payload:
+      - '+.deepseek.com'
+      - '+.kimi.ai'
+      - '+.kimi.com'
+      - '+.moonshot.cn'
+      - '+.moonshot.ai'
+      - '+.doubao.com'
+      - '+.coze.cn'
+      - '+.zhipuai.cn'
+      - '+.minimaxi.com'
+      - '+.minimax.io'
+      - '+.baichuan-ai.com'
+      - '+.01.ai'
+      - '+.qwen.ai'
+      - '+.tongyi.aliyun.com'
+      - '+.qoder.com'
+  ai-core:
+    type: inline
+    behavior: domain
+    payload:
+      - '+.anthropic.com'
+      - '+.claude.ai'
+      - '+.claude.com'
+      - '+.clau.de'
+      - '+.claude.app'
+      - '+.claude.dev'
+      - '+.claude.new'
+      - '+.claude.site'
+      - '+.claudeusercontent.com'
+      - '+.x.ai'
+      - '+.grok.com'
+      - '+.cursor.com'
+      - '+.cursor.sh'
+      - '+.cursor.so'
+      - '+.cursorapi.com'
+      - '+.cursorvm.com'
+      - '+.cursor-cdn.com'
+      - '+.muse.ai'
+      - '+.metaaivm.com'
+      - '+.meta.ai'
+      - 'meta.graph.meta.com'
+      - 'ar-genai.graph.meta.com'
+      - 'ar.graph.meta.com'
+      - 'api2.ar.meta.com'
+      - 'auth.meta.com'
+      - '+.featuregates.org'
+      - '+.statsigapi.net'
+      - '+.stripe.com'
+      - '+.stripe.network'
+      - '+.stripecdn.com'
+      - '+.auth0.com'
+      - '+.arkoselabs.com'
+      - '+.funcaptcha.com'
+      - '+.hcaptcha.com'
+      - 'challenges.cloudflare.com'
+      - '+.withpersona.com'
+      - '+.yoti.com'
+      - '+.workos.com'
+      - '+.workoscdn.com'
+      - 'workos.imgix.net'
+      - '+.clerk.com'
+      - '+.clerk.accounts.dev'
+  anthropic:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/anthropic.mrs"
+    path: ./ruleset/anthropic.mrs
+    interval: 86400
+    proxy: "🚀 Proxy"
+  openai:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/openai.mrs"
+    path: ./ruleset/openai.mrs
+    interval: 86400
+    proxy: "🚀 Proxy"
+  xai:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/xai.mrs"
+    path: ./ruleset/xai.mrs
+    interval: 86400
+    proxy: "🚀 Proxy"
+  ai-other:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs"
+    path: ./ruleset/ai-other.mrs
+    interval: 86400
+    proxy: "🚀 Proxy"
+  private:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs"
+    path: ./ruleset/private.mrs
+    interval: 90000
+    proxy: "🚀 Proxy"
+  apple-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-cn.mrs"
+    path: ./ruleset/apple-cn.mrs
+    interval: 91800
+    proxy: "🚀 Proxy"
+  cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs"
+    path: ./ruleset/cn-domain.mrs
+    interval: 95400
+    proxy: "🚀 Proxy"
+  telegram-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs"
+    path: ./ruleset/telegram-ip.mrs
+    interval: 97200
+    proxy: "🚀 Proxy"
+  cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs"
+    path: ./ruleset/cn-ip.mrs
+    interval: 99000
+    proxy: "🚀 Proxy"
+  private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs"
+    path: ./ruleset/private-ip.mrs
+    interval: 100800
+    proxy: "🚀 Proxy"
+  # === 可选广告拦截（默认关闭不加载；如需开启，取消下方 provider 与 rules 注释）===
+  # 我们实测使用的 HaGeZi 上游源（需先用 mihomo convert-ruleset 编译并按白名单剔除）：
+  #   - multi-onlydomains.txt: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/multi-onlydomains.txt
+  #   - tif.mini-onlydomains.txt: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt
+  # 若直接在客户端开启，可取消下方 MetaCubeX 预编译 .mrs 的注释：
+  # ads:
+  #   type: http
+  #   behavior: domain
+  #   format: mrs
+  #   url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ads-all.mrs"
+  #   path: ./ruleset/ads.mrs
+  #   interval: 88200
+  #   proxy: "🚀 Proxy"
+
+rules:
+  # === L1: 护栏、精准遥测拦截、内网/微信视频号白名单、WebRTC ===
+  - IP-CIDR,0.0.0.0/32,REJECT,no-resolve
+  - RULE-SET,telemetry,REJECT
+  - DOMAIN-REGEX,(^|[.-])telemetry([.-]|$),REJECT
+  - RULE-SET,private,DIRECT
+  - RULE-SET,private-ip,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,szlong.weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wxapp.tc.qq.com,DIRECT
+  - DOMAIN-SUFFIX,finder.video.qq.com,DIRECT
+  - DOMAIN,wxsnsdy.tc.qq.com,DIRECT
+  - DOMAIN,video.dispatch.tc.qq.com,DIRECT
+  # 可选广告拦截（默认关闭，配合上方 ads provider 一起取消注释）：
+  # - RULE-SET,ads,REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,3478-3479)),🚀 Proxy
+  - AND,((NETWORK,UDP),(DST-PORT,19302)),🚀 Proxy
+  - DOMAIN-REGEX,^stun[0-9]*\.l\.google\.com$,🚀 Proxy
+
+  # === L2: 国内 AI 直连 & 高敏 AI / 支付 / KYC 统一走 🚀 Proxy ===
+  - RULE-SET,cn-ai,DIRECT
+  - RULE-SET,ai-core,🚀 Proxy
+  - RULE-SET,anthropic,🚀 Proxy
+  - IP-CIDR,160.79.104.0/21,🚀 Proxy,no-resolve
+  - IP-CIDR,153.61.208.0/20,🚀 Proxy,no-resolve
+  - IP-CIDR,153.61.224.0/22,🚀 Proxy,no-resolve
+  - RULE-SET,openai,🚀 Proxy
+  - RULE-SET,xai,🚀 Proxy
+  - RULE-SET,ai-other,🚀 Proxy
+
+  # === L3: 苹果国内与国内域名直连 ===
+  - RULE-SET,apple-cn,DIRECT
+  - RULE-SET,cn-domain,DIRECT
+  - DOMAIN-SUFFIX,cn,DIRECT
+
+  # === L4: IP 补漏与 QUIC 快速回落 ===
+  - RULE-SET,telegram-ip,🚀 Proxy,no-resolve
+  - IP-CIDR,17.0.0.0/8,DIRECT,no-resolve
+  - RULE-SET,cn-ip,DIRECT,no-resolve
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # === L5: 全局兜底 ===
+  - MATCH,🚀 Proxy
