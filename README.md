@@ -1,4 +1,4 @@
-# proxy-rules
+# ai-proxy-rules
 
 通用、克制、零私密信息的 **Clash / mihomo** 与 **Surge** 分流规则仓库。
 
@@ -7,7 +7,7 @@
 ## 目录结构
 
 ```text
-proxy-rules/
+ai-proxy-rules/
 ├── clash/
 │   ├── clash-mihomo.yaml          # 通用独立版 Clash / mihomo 配置（替换 proxies 即可用）
 │   └── pasarguard-template.yml    # PasarGuard / 订阅面板 Jinja2 模板版
