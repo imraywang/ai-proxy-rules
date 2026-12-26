@@ -31,7 +31,7 @@ proxy-rules/
    如果你拥有固定住宅 IP，可以自行增加 `AI` / `US` 分组，把 L2 中的高敏 AI / 支付 / KYC 规则指向它们。
 2. **五层清晰顺序（先护栏、再 AI、后国内、最后 IP 兜底）**
    - **L1 护栏与精准遥测**：封死 `0.0.0.0/32`；精准拦截 Datadog（含 `us3`/`us5`/`ap1`/`ap2` 区域入口）、Sentry、Statsig、Mixpanel、友盟、Bugly 等遥测域名；微信/小程序/视频号核心域名白名单置顶；WebRTC STUN（`UDP 3478/3479/19302`）走代理防真实 IP 泄漏。
-   - **L2 AI 与开发保护**：国内 AI（DeepSeek、Kimi、豆包、通义、智谱、MiniMax 等）优先直连；GitHub / PyPI / Crates 等包仓库显式走代理防误判；Claude / OpenAI / xAI / Cursor / Muse / Meta AI / Stripe / Auth0 / Persona / Yoti / hCaptcha / Turnstile / WorkOS / Clerk 与 Anthropic 官方 IP 段（`160.79.104.0/21`、`153.61.208.0/20`、`153.61.224.0/22`，刻意排除通用 Google Cloud 段 `34.8.0.0/16`）统一走代理。
+   - **L2 AI 与开发保护**：国内 AI（DeepSeek、Kimi、豆包、通义、智谱、MiniMax 等）优先直连；GitHub / PyPI / Crates 等包仓库显式走代理防误判；Claude 全系 18 域 / OpenAI / xAI / Cursor / Muse / Meta AI / Stripe / Auth0 / Persona / Yoti / hCaptcha / Turnstile / WorkOS / Clerk 与 Anthropic 官方 IP 段（`160.79.104.0/21`、`153.61.208.0/20`、`153.61.224.0/22`，刻意排除通用 Google Cloud 段 `34.8.0.0/16`）统一走代理。
    - **L3 苹果与国内直连**：严格保持 Apple 顺序（国内专属 → NTP → TV+ → 服务接口 → CDN → APNs `17.0.0.0/8` 直连 → 其余服务）；Bing 走代理、Office/OneDrive 直连；Telegram 与海外 CDN 在 GEOIP 之前匹配，避免触发国内 DoH 解析。
    - **L4 IP 补漏与 QUIC 处理**：Clash 对未命中直连的 `UDP 443` 快速拒绝回落到 TCP 提升稳定性；Surge 针对双端做分治——**iOS 保留 `GEOIP,CN` 解析**让冷门小程序域名快速直连，**macOS 强制 `no-resolve`** 严防开发与 AI 工具泄漏本地 DNS。
    - **L5 兜底**：其余流量统一走 `🚀 Proxy`。
