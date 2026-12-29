@@ -41,6 +41,12 @@ dns:
     - DOMAIN-SUFFIX,xboxlive.com,real-ip
     - DOMAIN,localhost.ptlogin2.qq.com,real-ip
     - RULE-SET,cn-ai,real-ip
+    # Apple Music / iTunes / mzstatic 覆盖 apple-cn，避免国内外分流撕裂报区号错误
+    - DOMAIN-SUFFIX,music.apple.com,fake-ip
+    - DOMAIN,itunes.apple.com,fake-ip
+    - DOMAIN,amp-api.media.apple.com,fake-ip
+    - DOMAIN-SUFFIX,smp-device-content.apple.com,fake-ip
+    - DOMAIN-SUFFIX,mzstatic.com,fake-ip
     - RULE-SET,apple-cn,real-ip
     - RULE-SET,cn-domain,real-ip
     - DOMAIN-SUFFIX,cn,real-ip
@@ -405,6 +411,12 @@ rules:
   - RULE-SET,ai-other,🚀 Proxy
 
   # === L3: 苹果国内与国内域名直连 ===
+  # Apple Music / iTunes / mzstatic 统一走代理，避免命中 apple-cn 返回 /cn 导致区号撕裂
+  - DOMAIN-SUFFIX,music.apple.com,🚀 Proxy
+  - DOMAIN,itunes.apple.com,🚀 Proxy
+  - DOMAIN,amp-api.media.apple.com,🚀 Proxy
+  - DOMAIN-SUFFIX,smp-device-content.apple.com,🚀 Proxy
+  - DOMAIN-SUFFIX,mzstatic.com,🚀 Proxy
   - RULE-SET,apple-cn,DIRECT
   - RULE-SET,cn-domain,DIRECT
   - DOMAIN-SUFFIX,cn,DIRECT
